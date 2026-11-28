@@ -20,7 +20,9 @@
   let cx = 0, groundY = 0, treeH = 0, baseR = 0, topY = 0;
 
   let stars = [], snow = [], tree = [], lights = [], ornaments = [], gifts = [], mountainsFar = [], mountainsNear = [];
-  const lightColors = ['#ffd27a', '#ff5b6a', '#7dffb0', '#ff9ad5', '#fff6d8'];
+  const lightColors = ['#ffd27a', '#ff5b6a', '#7dffb0', '#ff9ad5', '#5ec8ff', '#b78bff', '#ff9a52', '#fff6d8', '#52ffe0'];
+  const particleColors = ['#cfe2ff', '#ffe9c9', '#ffd6ec', '#d6f6ff', '#e6d9ff', '#fffbe8'];
+  const YOUR_NAME = 'He Zhenchao';
 
   function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -56,7 +58,8 @@
         rFrac: 0.35 + Math.random() * 0.65,
         size: rand(0.6, 1.8),
         phase: rand(0, Math.PI * 2),
-        spd: rand(0.5, 1.4)
+        spd: rand(0.5, 1.4),
+        color: particleColors[Math.floor(Math.random() * particleColors.length)]
       });
     }
 
@@ -163,10 +166,12 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const bands = [
-      { y: 0.18, color: [90, 230, 180], amp: 30, spd: 0.15, bandH: 0.16, alpha: 0.16 },
-      { y: 0.24, color: [150, 90, 220], amp: 40, spd: 0.10, bandH: 0.18, alpha: 0.14 },
-      { y: 0.14, color: [90, 170, 230], amp: 25, spd: 0.12, bandH: 0.12, alpha: 0.12 },
-      { y: 0.28, color: [220, 120, 200], amp: 35, spd: 0.08, bandH: 0.14, alpha: 0.10 }
+      { y: 0.16, color: [80, 235, 170], amp: 30, spd: 0.15, bandH: 0.15, alpha: 0.18 },
+      { y: 0.22, color: [150, 90, 230], amp: 40, spd: 0.10, bandH: 0.17, alpha: 0.16 },
+      { y: 0.13, color: [80, 180, 255], amp: 25, spd: 0.12, bandH: 0.12, alpha: 0.15 },
+      { y: 0.27, color: [230, 110, 200], amp: 35, spd: 0.08, bandH: 0.13, alpha: 0.13 },
+      { y: 0.20, color: [255, 160, 90], amp: 22, spd: 0.09, bandH: 0.10, alpha: 0.10 },
+      { y: 0.10, color: [90, 255, 220], amp: 20, spd: 0.11, bandH: 0.10, alpha: 0.10 }
     ];
     bands.forEach((b, bi) => {
       const baseY = H * b.y;
@@ -245,7 +250,7 @@
       const tw = 0.5 + 0.5 * Math.sin(t * p.spd + p.phase);
       const a = 0.25 + 0.55 * tw * (0.4 + pr.depth * 0.6);
       ctx.globalAlpha = a;
-      ctx.fillStyle = '#cfe2ff';
+      ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.arc(pr.sx, pr.sy, p.size * (0.6 + pr.depth * 0.6), 0, Math.PI * 2);
       ctx.fill();
@@ -257,11 +262,13 @@
     ctx.globalCompositeOperation = 'lighter';
     const turns = 5;
     const helixCount = 3;
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    const helixColors = ['rgba(255,255,255,0.85)', 'rgba(255,230,170,0.8)', 'rgba(170,230,255,0.8)'];
+    const helixShadow = ['rgba(200,225,255,0.9)', 'rgba(255,210,140,0.9)', 'rgba(140,210,255,0.9)'];
     ctx.lineWidth = 1.6;
-    ctx.shadowColor = 'rgba(180,220,255,0.9)';
     ctx.shadowBlur = 6;
     for (let h = 0; h < helixCount; h++) {
+      ctx.strokeStyle = helixColors[h];
+      ctx.shadowColor = helixShadow[h];
       ctx.beginPath();
       const steps = 90;
       for (let i = 0; i <= steps; i++) {
@@ -396,6 +403,26 @@
     ctx.restore();
   }
 
+  function drawName(t) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const breath = 0.7 + 0.3 * Math.sin(t * 2);
+
+    const subSize = Math.min(W * 0.035, H * 0.03);
+    ctx.font = '400 ' + subSize + 'px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(200,220,255,0.85)';
+    ctx.fillText('Merry Christmas', cx, H * 0.905);
+
+    const nameSize = Math.min(W * 0.075, H * 0.06);
+    ctx.font = '600 ' + nameSize + 'px ui-sans-serif, system-ui, sans-serif';
+    ctx.shadowColor = 'rgba(150,200,255,' + 0.8 * breath + ')';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(YOUR_NAME, cx, H * 0.955);
+    ctx.restore();
+  }
+
   let start = performance.now();
   function frame(now) {
     const t = (now - start) / 1000;
@@ -411,6 +438,7 @@
     drawStar(t);
     drawSnow(t);
     drawCodeText();
+    drawName(t);
 
     requestAnimationFrame(frame);
   }
